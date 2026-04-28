@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a3a5c;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0f2840;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Fond cercle -->
+  <circle cx="100" cy="100" r="95" fill="url(#bg)"/>
+  <!-- Lettre I -->
+  <text x="100" y="130" text-anchor="middle" fill="#ffffff" font-family="Syne, sans-serif" font-weight="700" font-size="90">I</text>
+  <!-- Accent orange -->
+  <rect x="60" y="145" width="80" height="4" rx="2" fill="#e85d26"/>
+  <!-- Icône outils petit -->
+  <g transform="translate(140, 50) scale(0.4)" fill="#e85d26">
+    <path d="M20 4L14 10L16 12L22 6C23.1 8.2 22.9 11 21 13C19.1 15 16.2 15.2 14 14L6 22L4 20L12 12C10.8 9.8 11 7 13 5C15 3 17.8 2.8 20 4Z"/>
+  </g>
+</svg>

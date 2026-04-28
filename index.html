@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="description" content="INERCIYA — Gestion des interventions de maintenance, chauffage et plomberie">
+  <meta name="theme-color" content="#1a3a5c">
+  <title>INERCIYA — Gestion des Interventions</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/technicien.css">
+  <link rel="stylesheet" href="css/secretaire.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/print.css">
+
+  <!-- Favicon placeholder -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231a3a5c'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='16' font-family='sans-serif' font-weight='bold'>I</text></svg>">
+</head>
+<body>
+  <!-- Conteneur principal SPA -->
+  <div id="app">
+    <!-- Écran de chargement -->
+    <div class="loading-screen">
+      <div class="loading-logo">
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+          <circle cx="40" cy="40" r="38" stroke="#1a3a5c" stroke-width="3" fill="#f8f9fa"/>
+          <path d="M25 45 L35 35 L40 40 L55 25" stroke="#e85d26" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M25 55 L55 55" stroke="#1a3a5c" stroke-width="2" stroke-linecap="round"/>
+          <path d="M30 50 L30 55" stroke="#1a3a5c" stroke-width="2" stroke-linecap="round"/>
+          <path d="M40 45 L40 55" stroke="#1a3a5c" stroke-width="2" stroke-linecap="round"/>
+          <path d="M50 38 L50 55" stroke="#1a3a5c" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2 style="font-family: 'Syne', sans-serif; color: #1a3a5c; margin-top: 1rem;">INERCIYA</h2>
+      <p style="color: #6c757d; font-family: 'DM Sans', sans-serif;">Chargement...</p>
+    </div>
+  </div>
+
+  <!-- Conteneur pour la génération PDF (invisible) -->
+  <div id="pdf-container" style="position: fixed; left: -9999px; top: 0; width: 210mm; z-index: -1; background: #fff;"></div>
+
+  <!-- Conteneur pour les toasts -->
+  <div id="toast-container"></div>
+
+  <!-- Conteneur pour les modals -->
+  <div id="modal-container"></div>
+
+  <!-- Librairies CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+  <!-- Modules application (v2 cache bust) -->
+  <script src="js/config.js?v=20"></script>
+  <script src="js/utils.js?v=20"></script>
+  <script src="js/validators.js?v=20"></script>
+  <script src="js/storage.js?v=20"></script>
+  <script src="js/auth.js?v=20"></script>
+  <script src="js/intervention.js?v=20"></script>
+  <script src="js/client.js?v=20"></script>
+  <script src="js/photos.js?v=20"></script>
+  <script src="js/signature.js?v=20"></script>
+  <script src="js/email.js?v=20"></script>
+  <script src="js/pdf.js?v=20"></script>
+  <script src="js/templates.js?v=20"></script>
+  <script src="js/dashboard.js?v=20"></script>
+  <script src="js/app.js?v=20"></script>
+</body>
+</html>

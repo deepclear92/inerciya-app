@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INERCIYA — Tests unitaires</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', Arial, sans-serif; background: #f8f9fa; padding: 2rem; color: #333; }
+    h1 { font-family: 'Syne', sans-serif; color: #1a3a5c; margin-bottom: 0.5rem; }
+    h2 { font-family: 'Syne', sans-serif; color: #1a3a5c; margin: 1.5rem 0 0.5rem; font-size: 1.2rem; }
+    .summary { padding: 1rem; border-radius: 8px; margin: 1rem 0; font-weight: 700; font-size: 1.1rem; }
+    .summary.pass { background: #d4edda; color: #155724; }
+    .summary.fail { background: #f8d7da; color: #721c24; }
+    .test-suite { background: #fff; border-radius: 8px; padding: 1rem; margin: 0.5rem 0; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .test { padding: 0.4rem 0.6rem; margin: 0.2rem 0; border-radius: 4px; font-size: 0.9rem; display: flex; gap: 0.5rem; }
+    .test.pass { background: #d4edda; }
+    .test.fail { background: #f8d7da; }
+    .test .icon { font-weight: bold; }
+    .test.pass .icon { color: #27ae60; }
+    .test.fail .icon { color: #e74c3c; }
+    .test .message { flex: 1; }
+    .test .detail { color: #6c757d; font-size: 0.8rem; }
+    .progress-bar { height: 6px; border-radius: 3px; background: #e9ecef; margin: 0.5rem 0; overflow: hidden; }
+    .progress-bar .fill { height: 100%; border-radius: 3px; transition: width 0.3s; }
+    .progress-bar .fill.green { background: #27ae60; }
+    .progress-bar .fill.red { background: #e74c3c; }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <h1>INERCIYA — Tests unitaires</h1>
+  <p style="color: #6c757d;">Exécution automatique des tests au chargement de la page</p>
+  <div id="summary" class="summary">Exécution en cours...</div>
+  <div class="progress-bar"><div id="progress" class="fill green" style="width:0%"></div></div>
+  <div id="results"></div>
+
+  <!-- Charger les modules de l'application -->
+  <script src="../js/config.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/validators.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/intervention.js"></script>
+
+  <script>
+    /* ============================================
+       Mini framework de tests
+       ============================================ */
+    const TestRunner = {
+      suites: [],
+      totalPassed: 0,
+      totalFailed: 0,
+      totalTests: 0,
+
+      /**
+       * Définit une suite de tests
+       */
+      describe(name, fn) {
+        const suite = { name, tests: [] };
+        this.currentSuite = suite;
+        try {
+          fn();
+        } catch (e) {
+          suite.tests.push({ name: 'Erreur suite', passed: false, detail: e.message });
+        }
+        this.suites.push(suite);
+        this.currentSuite = null;
+      },
+
+      /**
+       * Définit un test individuel
+       */
+      it(name, fn) {
+        const test = { name, passed: false, detail: '' };
+        try {
+          fn();
+          test.passed = true;
+          this.totalPassed++;
+        } catch (e) {
+          test.passed = false;
+          test.detail = e.message;
+          this.totalFailed++;
+        }
+        this.totalTests++;
+        if (this.currentSuite) {
+          this.currentSuite.tests.push(test);
+        }
+      },
+
+      /**
+       * Assertion simple
+       */
+      assert(condition, message) {
+        if (!condition) {
+          throw new Error(message || 'Assertion échouée');
+        }
+      },
+
+      /**
+       * Assertion d'égalité
+       */
+      assertEqual(actual, expected, message) {
+        if (actual !== expected) {
+          throw new Error(message || `Attendu: ${JSON.stringify(expected)}, Reçu: ${JSON.stringify(actual)}`);
+        }
+      },
+
+      /**
+       * Assertion d'égalité profonde
+       */
+      assertDeepEqual(actual, expected, message) {
+        if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+          throw new Error(message || `Attendu: ${JSON.stringify(expected)}, Reçu: ${JSON.stringify(actual)}`);
+        }
+      },
+
+      /**
+       * Affiche les résultats
+       */
+      render() {
+        const resultsDiv = document.getElementById('results');
+        const summaryDiv = document.getElementById('summary');
+        const progressDiv = document.getElementById('progress');
+
+        const pct = this.totalTests > 0 ? (this.totalPassed / this.totalTests * 100) : 0;
+        progressDiv.style.width = pct + '%';
+        progressDiv.className = 'fill ' + (this.totalFailed === 0 ? 'green' : 'red');
+
+        summaryDiv.className = 'summary ' + (this.totalFailed === 0 ? 'pass' : 'fail');
+        summaryDiv.textContent = `${this.totalPassed}/${this.totalTests} tests réussis` +
+          (this.totalFailed > 0 ? ` — ${this.totalFailed} échec(s)` : ' — Tous les tests passent !');
+
+        let html = '';
+        for (const suite of this.suites) {
+          html += `<div class="test-suite"><h2>${suite.name}</h2>`;
+          for (const test of suite.tests) {
+            const cls = test.passed ? 'pass' : 'fail';
+            const icon = test.passed ? '&#10003;' : '&#10007;';
+            html += `<div class="test ${cls}">
+              <span class="icon">${icon}</span>
+              <span class="message">${test.name}</span>
+              ${test.detail ? `<span class="detail">${test.detail}</span>` : ''}
+            </div>`;
+          }
+          html += '</div>';
+        }
+        resultsDiv.innerHTML = html;
+      }
+    };
+
+    /* ============================================
+       Nettoyage localStorage avant les tests
+       ============================================ */
+    function cleanTestStorage() {
+      const keys = Object.keys(localStorage).filter(k => k.startsWith('inerciya_'));
+      keys.forEach(k => localStorage.removeItem(k));
+    }
+
+    /* ============================================
+       TESTS
+       ============================================ */
+
+    // Tests Validators
+    TestRunner.describe('validators.js — Validations', function () {
+      TestRunner.it('required() — valide si non vide', function () {
+        const result = Validators.required('hello', 'Champ');
+        TestRunner.assert(result.valid, 'Devrait être valide');
+      });
+
+      TestRunner.it('required() — invalide si vide', function () {
+        const result = Validators.required('', 'Champ');
+        TestRunner.assert(!result.valid, 'Devrait être invalide');
+      });
+
+      TestRunner.it('required() — invalide si espaces seuls', function () {
+        const result = Validators.required('   ', 'Champ');
+        TestRunner.assert(!result.valid, 'Devrait être invalide pour espaces');
+      });
+
+      TestRunner.it('email() — valide format correct', function () {
+        const result = Validators.email('test@example.com');
+        TestRunner.assert(result.valid, 'test@example.com devrait être valide');
+      });
+
+      TestRunner.it('email() — invalide format incorrect', function () {
+        const result = Validators.email('test@');
+        TestRunner.assert(!result.valid, 'test@ devrait être invalide');
+      });
+
+      TestRunner.it('email() — valide si vide (optionnel)', function () {
+        const result = Validators.email('');
+        TestRunner.assert(result.valid, 'Champ vide devrait être valide');
+      });
+
+      TestRunner.it('phone() — valide format 06', function () {
+        const result = Validators.phone('06 12 34 56 78');
+        TestRunner.assert(result.valid, '06 XX devrait être valide');
+      });
+
+      TestRunner.it('phone() — valide format +33', function () {
+        const result = Validators.phone('+33 6 12 34 56 78');
+        TestRunner.assert(result.valid, '+33 devrait être valide');
+      });
+
+      TestRunner.it('phone() — valide si vide (optionnel)', function () {
+        const result = Validators.phone('');
+        TestRunner.assert(result.valid, 'Champ vide devrait être valide');
+      });
+
+      TestRunner.it('codePostal() — valide 5 chiffres', function () {
+        const result = Validators.codePostal('92200');
+        TestRunner.assert(result.valid, '92200 devrait être valide');
+      });
+
+      TestRunner.it('codePostal() — invalide 4 chiffres', function () {
+        const result = Validators.codePostal('9220');
+        TestRunner.assert(!result.valid, '4 chiffres devrait être invalide');
+      });
+
+      TestRunner.it('codePostal() — invalide avec lettres', function () {
+        const result = Validators.codePostal('922AB');
+        TestRunner.assert(!result.valid, 'Lettres devraient être invalides');
+      });
+
+      TestRunner.it('positiveNumber() — valide > 0', function () {
+        const result = Validators.positiveNumber(5);
+        TestRunner.assert(result.valid, '5 devrait être valide');
+      });
+
+      TestRunner.it('positiveNumber() — invalide <= 0', function () {
+        const result = Validators.positiveNumber(0);
+        TestRunner.assert(!result.valid, '0 devrait être invalide');
+      });
+
+      TestRunner.it('positiveNumber() — invalide négatif', function () {
+        const result = Validators.positiveNumber(-3);
+        TestRunner.assert(!result.valid, '-3 devrait être invalide');
+      });
+
+      TestRunner.it('minLength() — valide si longueur suffisante', function () {
+        const result = Validators.minLength('hello', 3, 'Champ');
+        TestRunner.assert(result.valid, '5 >= 3 devrait être valide');
+      });
+
+      TestRunner.it('minLength() — invalide si trop court', function () {
+        const result = Validators.minLength('ab', 3, 'Champ');
+        TestRunner.assert(!result.valid, '2 < 3 devrait être invalide');
+      });
+    });
+
+    // Tests Utils
+    TestRunner.describe('utils.js — Utilitaires', function () {
+      TestRunner.it('formatDate() — format court JJ/MM/AAAA', function () {
+        const result = Utils.formatDate('2026-03-31');
+        TestRunner.assertEqual(result, '31/03/2026');
+      });
+
+      TestRunner.it('formatDate() — format complet avec heure', function () {
+        const result = Utils.formatDate('2026-03-31T14:30:00', 'full');
+        TestRunner.assert(result.includes('31/03/2026'), 'Devrait contenir la date');
+        TestRunner.assert(result.includes('14:30') || result.includes('14h30'), 'Devrait contenir l\'heure');
+      });
+
+      TestRunner.it('formatCurrency() — format français', function () {
+        const result = Utils.formatCurrency(1234.56);
+        // Vérifier que le résultat contient les bons chiffres et le symbole euro
+        TestRunner.assert(result.includes('1'), 'Devrait contenir 1');
+        TestRunner.assert(result.includes('234'), 'Devrait contenir 234');
+        TestRunner.assert(result.includes('€'), 'Devrait contenir €');
+      });
+
+      TestRunner.it('formatCurrency() — zéro', function () {
+        const result = Utils.formatCurrency(0);
+        TestRunner.assert(result.includes('0'), 'Devrait contenir 0');
+        TestRunner.assert(result.includes('€'), 'Devrait contenir €');
+      });
+
+      TestRunner.it('generateUUID() — format valide', function () {
+        const uuid = Utils.generateUUID();
+        TestRunner.assert(uuid.length >= 32, 'UUID devrait avoir au moins 32 caractères');
+        TestRunner.assert(uuid.includes('-'), 'UUID devrait contenir des tirets');
+      });
+
+      TestRunner.it('generateUUID() — unicité', function () {
+        const uuid1 = Utils.generateUUID();
+        const uuid2 = Utils.generateUUID();
+        TestRunner.assert(uuid1 !== uuid2, 'Deux UUID devraient être différents');
+      });
+
+      TestRunner.it('sanitizeHTML() — échappe les balises', function () {
+        const result = Utils.sanitizeHTML('<script>alert("xss")</script>');
+        TestRunner.assert(!result.includes('<script>'), 'Ne devrait pas contenir <script>');
+        TestRunner.assert(result.includes('&lt;'), 'Devrait contenir &lt;');
+      });
+
+      TestRunner.it('sanitizeHTML() — échappe les guillemets', function () {
+        const result = Utils.sanitizeHTML('test "hello" & \'world\'');
+        TestRunner.assert(result.includes('&amp;'), 'Devrait échapper &');
+        TestRunner.assert(result.includes('&quot;'), 'Devrait échapper "');
+      });
+
+      TestRunner.it('truncate() — tronque correctement', function () {
+        const result = Utils.truncate('Un texte très long qui dépasse', 10);
+        TestRunner.assert(result.length <= 13, 'Devrait être tronqué (10 + ...)');
+        TestRunner.assert(result.endsWith('...'), 'Devrait finir par ...');
+      });
+
+      TestRunner.it('truncate() — ne tronque pas si court', function () {
+        const result = Utils.truncate('Court', 10);
+        TestRunner.assertEqual(result, 'Court');
+      });
+
+      TestRunner.it('capitalizeFirst() — première lettre majuscule', function () {
+        const result = Utils.capitalizeFirst('bonjour');
+        TestRunner.assertEqual(result, 'Bonjour');
+      });
+
+      TestRunner.it('parseRoute() — parse route simple', function () {
+        // Simuler un hash
+        const original = window.location.hash;
+        window.location.hash = '#/technicien/nouveau';
+        const { path } = Utils.parseRoute();
+        TestRunner.assertEqual(path, '/technicien/nouveau');
+        window.location.hash = original || '#/';
+      });
+    });
+
+    // Tests Storage
+    TestRunner.describe('storage.js — Stockage localStorage', function () {
+      cleanTestStorage();
+
+      TestRunner.it('set/get — sauvegarde et récupère', function () {
+        Storage.set('test_value', { hello: 'world' });
+        const result = Storage.get('test_value');
+        TestRunner.assertDeepEqual(result, { hello: 'world' });
+        localStorage.removeItem('inerciya_test_value');
+      });
+
+      TestRunner.it('set/get — retourne null si absent', function () {
+        const result = Storage.get('inexistant_key_xyz');
+        TestRunner.assertEqual(result, null);
+      });
+
+      TestRunner.it('add — ajoute un élément au tableau', function () {
+        cleanTestStorage();
+        const item = Storage.add('test_collection', { name: 'Test Item' });
+        TestRunner.assert(item.id, 'Devrait avoir un id');
+        TestRunner.assertEqual(item.name, 'Test Item');
+        const all = Storage.getAll('test_collection');
+        TestRunner.assertEqual(all.length, 1);
+        cleanTestStorage();
+      });
+
+      TestRunner.it('getById — trouve un élément', function () {
+        cleanTestStorage();
+        const item = Storage.add('test_collection', { name: 'Findable' });
+        const found = Storage.getById('test_collection', item.id);
+        TestRunner.assertEqual(found.name, 'Findable');
+        cleanTestStorage();
+      });
+
+      TestRunner.it('getById — retourne null si absent', function () {
+        cleanTestStorage();
+        const found = Storage.getById('test_collection', 'fake-id');
+        TestRunner.assertEqual(found, null);
+        cleanTestStorage();
+      });
+
+      TestRunner.it('update — modifie un élément', function () {
+        cleanTestStorage();
+        const item = Storage.add('test_collection', { name: 'Original' });
+        Storage.update('test_collection', item.id, { name: 'Modifié' });
+        const updated = Storage.getById('test_collection', item.id);
+        TestRunner.assertEqual(updated.name, 'Modifié');
+        cleanTestStorage();
+      });
+
+      TestRunner.it('remove — supprime un élément', function () {
+        cleanTestStorage();
+        const item = Storage.add('test_collection', { name: 'To Delete' });
+        Storage.remove('test_collection', item.id);
+        const all = Storage.getAll('test_collection');
+        TestRunner.assertEqual(all.length, 0);
+        cleanTestStorage();
+      });
+
+      TestRunner.it('getNextNumber — format correct INT', function () {
+        cleanTestStorage();
+        const num = Storage.getNextNumber('intervention');
+        TestRunner.assert(num.startsWith('INT-'), 'Devrait commencer par INT-');
+        TestRunner.assert(num.includes('-'), 'Devrait contenir des tirets');
+        const year = new Date().getFullYear().toString();
+        TestRunner.assert(num.includes(year), `Devrait contenir l'année ${year}`);
+        cleanTestStorage();
+      });
+
+      TestRunner.it('getNextNumber — incrémente', function () {
+        cleanTestStorage();
+        const num1 = Storage.getNextNumber('intervention');
+        const num2 = Storage.getNextNumber('intervention');
+        TestRunner.assert(num1 !== num2, 'Deux numéros consécutifs devraient être différents');
+        cleanTestStorage();
+      });
+
+      TestRunner.it('getStorageSize — retourne un nombre', function () {
+        const size = Storage.getStorageSize();
+        TestRunner.assert(typeof size === 'number', 'Devrait retourner un nombre');
+        TestRunner.assert(size >= 0, 'Devrait être >= 0');
+      });
+    });
+
+    // Tests Intervention
+    TestRunner.describe('intervention.js — Module interventions', function () {
+      cleanTestStorage();
+
+      TestRunner.it('calculateTotals() — calculs corrects', function () {
+        const data = {
+          pieces: [
+            { quantite: 2, prixUnitaireHT: 10 },
+            { quantite: 1, prixUnitaireHT: 25.50 }
+          ],
+          heuresMainOeuvre: 2,
+          tauxHoraire: 45
+        };
+        const totals = Intervention.calculateTotals(data);
+        const expectedPiecesHT = (2 * 10) + (1 * 25.50); // 45.50
+        const expectedMOHT = 2 * 45; // 90
+        const expectedTotalHT = expectedPiecesHT + expectedMOHT; // 135.50
+        const expectedTVA = expectedTotalHT * 0.20; // 27.10
+        const expectedTTC = expectedTotalHT + expectedTVA; // 162.60
+
+        TestRunner.assertEqual(totals.montantPiecesHT, expectedPiecesHT);
+        TestRunner.assertEqual(totals.montantMainOeuvreHT, expectedMOHT);
+        TestRunner.assertEqual(totals.montantTotalHT, expectedTotalHT);
+        TestRunner.assertEqual(parseFloat(totals.montantTVA.toFixed(2)), parseFloat(expectedTVA.toFixed(2)));
+        TestRunner.assertEqual(parseFloat(totals.montantTTC.toFixed(2)), parseFloat(expectedTTC.toFixed(2)));
+      });
+
+      TestRunner.it('calculateTotals() — sans pièces', function () {
+        const data = {
+          pieces: [],
+          heuresMainOeuvre: 1.5,
+          tauxHoraire: 45
+        };
+        const totals = Intervention.calculateTotals(data);
+        TestRunner.assertEqual(totals.montantPiecesHT, 0);
+        TestRunner.assertEqual(totals.montantMainOeuvreHT, 67.5);
+      });
+
+      TestRunner.it('create() — crée avec numéro et statut brouillon', function () {
+        cleanTestStorage();
+        const intervention = Intervention.create({
+          technicienNom: 'Jean Dupont',
+          client: { nom: 'M. Martin', adresse: '15 rue de la Paix', codePostal: '92200', ville: 'Neuilly' },
+          constat: 'Test de constat suffisamment long',
+          travauxEffectues: 'Travaux effectués pour le test',
+          typeIntervention: 'plomberie_fuite',
+          pieces: [],
+          heuresMainOeuvre: 1,
+          tauxHoraire: 45
+        });
+        TestRunner.assert(intervention.id, 'Devrait avoir un id');
+        TestRunner.assert(intervention.numero, 'Devrait avoir un numéro');
+        TestRunner.assertEqual(intervention.statut, 'brouillon');
+        cleanTestStorage();
+      });
+
+      TestRunner.it('list() — retourne les interventions', function () {
+        cleanTestStorage();
+        Intervention.create({
+          technicienNom: 'Test',
+          client: { nom: 'Client 1', adresse: 'Adresse 1', codePostal: '75001', ville: 'Paris' },
+          constat: 'Constat test un texte',
+          travauxEffectues: 'Travaux test un texte',
+          pieces: [], heuresMainOeuvre: 0, tauxHoraire: 45
+        });
+        Intervention.create({
+          technicienNom: 'Test',
+          client: { nom: 'Client 2', adresse: 'Adresse 2', codePostal: '75002', ville: 'Paris' },
+          constat: 'Constat test deux texte',
+          travauxEffectues: 'Travaux test deux texte',
+          pieces: [], heuresMainOeuvre: 0, tauxHoraire: 45
+        });
+        const list = Intervention.list();
+        TestRunner.assertEqual(list.length, 2);
+        cleanTestStorage();
+      });
+
+      TestRunner.it('getByStatus() — filtre correctement', function () {
+        cleanTestStorage();
+        const i1 = Intervention.create({
+          technicienNom: 'Test', client: { nom: 'C1', adresse: 'A1', codePostal: '75001', ville: 'Paris' },
+          constat: 'Constat test long text', travauxEffectues: 'Travaux test long text',
+          pieces: [], heuresMainOeuvre: 0, tauxHoraire: 45
+        });
+        Intervention.markAs(i1.id, 'envoye');
+        const i2 = Intervention.create({
+          technicienNom: 'Test', client: { nom: 'C2', adresse: 'A2', codePostal: '75002', ville: 'Paris' },
+          constat: 'Constat test deux long', travauxEffectues: 'Travaux test deux long',
+          pieces: [], heuresMainOeuvre: 0, tauxHoraire: 45
+        });
+        const envoyes = Intervention.getByStatus('envoye');
+        TestRunner.assertEqual(envoyes.length, 1);
+        TestRunner.assertEqual(envoyes[0].id, i1.id);
+        cleanTestStorage();
+      });
+
+      TestRunner.it('search() — trouve par nom client', function () {
+        cleanTestStorage();
+        Intervention.create({
+          technicienNom: 'Test', client: { nom: 'Dupont Pierre', adresse: 'Rue test', codePostal: '75001', ville: 'Paris' },
+          constat: 'Constat test recherche', travauxEffectues: 'Travaux test recherche',
+          pieces: [], heuresMainOeuvre: 0, tauxHoraire: 45
+        });
+        Intervention.create({
+          technicienNom: 'Test', client: { nom: 'Martin Jean', adresse: 'Rue test', codePostal: '75002', ville: 'Paris' },
+          constat: 'Constat test recherche', travauxEffectues: 'Travaux test recherche',
+          pieces: [], heuresMainOeuvre: 0, tauxHoraire: 45
+        });
+        const results = Intervention.search('dupont');
+        TestRunner.assertEqual(results.length, 1);
+        TestRunner.assert(results[0].client.nom.includes('Dupont'), 'Devrait trouver Dupont');
+        cleanTestStorage();
+      });
+    });
+
+    /* ============================================
+       Exécution et affichage
+       ============================================ */
+    cleanTestStorage();
+    TestRunner.render();
+  </script>
+</body>
+</html>

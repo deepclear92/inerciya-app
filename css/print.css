@@ -1,0 +1,275 @@
+/* ============================================
+   INERCIYA — Print CSS
+   Optimized output for PDF generation
+   ============================================ */
+
+@media print {
+
+  /* ---- Hide non-printable elements ---- */
+
+  .navbar,
+  .nav,
+  .navbar-toggle,
+  .action-bar,
+  .action-bar-mobile,
+  .btn,
+  .btn-primary,
+  .btn-accent,
+  .btn-secondary,
+  .btn-danger,
+  .form-actions,
+  .toast-container,
+  .toast,
+  .modal-overlay,
+  .modal-close,
+  .filter-bar,
+  .pagination,
+  .spinner,
+  .loading-overlay,
+  .empty-state .btn,
+  .no-print {
+    display: none !important;
+  }
+
+  /* ---- Reset layout ---- */
+
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  body {
+    color: #000 !important;
+    background: #fff !important;
+    font-size: 12pt;
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .page-content {
+    padding: 0 !important;
+  }
+
+  /* ---- Typography ---- */
+
+  h1, h2, h3, h4, h5, h6 {
+    color: #000 !important;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  p, li, td, th {
+    color: #000 !important;
+  }
+
+  a {
+    color: #000 !important;
+    text-decoration: underline;
+  }
+
+  a[href]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: #555;
+  }
+
+  a[href^="#"]::after,
+  a[href^="javascript"]::after {
+    content: "";
+  }
+
+  /* ---- Cards ---- */
+
+  .card {
+    border: 1px solid #ccc !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* ---- Tables ---- */
+
+  .table-responsive {
+    overflow: visible !important;
+  }
+
+  .table,
+  .pieces-table,
+  .interventions-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  .table th,
+  .table td,
+  .pieces-table th,
+  .pieces-table td,
+  .interventions-table th,
+  .interventions-table td {
+    border: 1px solid #ccc !important;
+    padding: 6pt 8pt !important;
+    color: #000 !important;
+    background: #fff !important;
+  }
+
+  .table th,
+  .pieces-table th,
+  .interventions-table th {
+    background-color: #eee !important;
+    font-weight: bold !important;
+  }
+
+  .table tbody tr:nth-child(even),
+  .interventions-table tbody tr:nth-child(even) {
+    background-color: #f9f9f9 !important;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* ---- Calculation Block ---- */
+
+  .calculation-block {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .calculation-table {
+    border: 1px solid #ccc !important;
+  }
+
+  .calculation-row {
+    border-bottom: 1px solid #ccc !important;
+  }
+
+  .calculation-row.total {
+    background-color: #eee !important;
+    color: #000 !important;
+  }
+
+  .calculation-row.total .calc-label,
+  .calculation-row.total .calc-value {
+    color: #000 !important;
+  }
+
+  /* ---- KPI Cards ---- */
+
+  .kpi-grid {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10pt !important;
+  }
+
+  .kpi-card {
+    flex: 1 1 22% !important;
+    border: 1px solid #ccc !important;
+    border-left-width: 4px !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* ---- Badges ---- */
+
+  .badge {
+    border: 1px solid #999 !important;
+    background: #fff !important;
+    color: #000 !important;
+    padding: 1pt 4pt !important;
+  }
+
+  /* ---- Images / Photos ---- */
+
+  img {
+    max-width: 100% !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .photo-grid {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8pt !important;
+  }
+
+  .photo-cell {
+    border: 1px solid #ccc !important;
+    width: 30% !important;
+    aspect-ratio: auto !important;
+  }
+
+  .photo-cell .photo-remove {
+    display: none !important;
+  }
+
+  /* ---- Signature ---- */
+
+  .signature-preview {
+    border: 1px solid #ccc !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* ---- Page breaks ---- */
+
+  .page-break-before {
+    page-break-before: always;
+    break-before: always;
+  }
+
+  .page-break-after {
+    page-break-after: always;
+    break-after: always;
+  }
+
+  .no-page-break {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* ---- Sections for PDF ---- */
+
+  .intervention-section {
+    page-break-inside: avoid;
+    break-inside: avoid;
+    margin-bottom: 12pt;
+  }
+
+  .intervention-section-title {
+    border-bottom: 2px solid #000 !important;
+    color: #000 !important;
+  }
+
+  /* ---- Forms in print (show values, hide inputs) ---- */
+
+  .form-control {
+    border: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+    font-size: 11pt !important;
+  }
+
+  select.form-control {
+    background-image: none !important;
+  }
+
+  /* ---- Page margins ---- */
+
+  @page {
+    margin: 1.5cm;
+    size: A4;
+  }
+}

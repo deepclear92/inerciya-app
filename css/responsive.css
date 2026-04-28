@@ -1,0 +1,266 @@
+/* ============================================
+   INERCIYA — Responsive CSS
+   Mobile-first media queries
+   ============================================ */
+
+/* ---- Base / Mobile (<768px) ---- */
+
+.container {
+  width: 100%;
+  padding-left: var(--space-md);
+  padding-right: var(--space-md);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Single column stacking */
+.page-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+/* Touch targets minimum 44px */
+button,
+a.btn,
+input[type="submit"],
+input[type="button"],
+.nav-link,
+.pagination-btn {
+  min-height: 44px;
+}
+
+/* Stack all grids on mobile */
+.grid-2,
+.grid-3,
+.grid-4 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+}
+
+/* Navigation mobile */
+.navbar-links {
+  display: none;
+  flex-direction: column;
+  width: 100%;
+  padding: var(--space-md) 0;
+}
+
+.navbar-links.open {
+  display: flex;
+}
+
+.navbar-links .nav-link {
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--color-gray-200);
+}
+
+.navbar-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-white);
+  font-size: 1.5rem;
+}
+
+/* Login cards stacked */
+.login-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  align-items: center;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+}
+
+/* Action bar fixed bottom on mobile */
+.action-bar-mobile {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background-color: var(--color-white);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* KPI grid 2x2 on mobile */
+.kpi-grid {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* Tables scroll horizontally on mobile */
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Hide desktop-only elements on mobile */
+.desktop-only {
+  display: none;
+}
+
+/* ---- Tablet (>=768px) ---- */
+
+@media (min-width: 768px) {
+  .container {
+    max-width: 750px;
+    padding-left: var(--space-lg);
+    padding-right: var(--space-lg);
+  }
+
+  /* 2-column form rows */
+  .form-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* 2-column grids */
+  .grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* KPI 2x2 */
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Show tablet elements */
+  .tablet-only,
+  .tablet-up {
+    display: block;
+  }
+
+  /* Mobile-only hide */
+  .mobile-only {
+    display: none;
+  }
+
+  /* Filter bar inline */
+  .filter-bar {
+    flex-wrap: wrap;
+  }
+
+  .filter-bar .form-group {
+    flex: 0 1 auto;
+    min-width: 180px;
+  }
+
+  /* Login cards side by side at tablet if wide enough */
+  .login-container {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  /* Page content 2-col layout */
+  .page-sidebar-layout {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: var(--space-xl);
+  }
+
+  /* Detail modal info grid */
+  .detail-info-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ---- Desktop (>=1024px) ---- */
+
+@media (min-width: 1024px) {
+  .container {
+    max-width: 1200px;
+    padding-left: var(--space-xl);
+    padding-right: var(--space-xl);
+  }
+
+  /* 4-column KPI */
+  .kpi-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  /* Multi-column grids */
+  .grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .grid-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  /* Login cards side-by-side */
+  .login-container {
+    flex-direction: row;
+    justify-content: center;
+    gap: var(--space-2xl);
+  }
+
+  .login-card {
+    max-width: 440px;
+  }
+
+  /* Navbar links inline */
+  .navbar-toggle {
+    display: none;
+  }
+
+  .navbar-links {
+    display: flex;
+    flex-direction: row;
+    width: auto;
+    padding: 0;
+    gap: var(--space-xs);
+  }
+
+  .navbar-links .nav-link {
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: none;
+  }
+
+  /* Show desktop-only elements */
+  .desktop-only {
+    display: block;
+  }
+
+  /* Action bar no longer fixed */
+  .action-bar-mobile {
+    position: static;
+    box-shadow: none;
+    padding: var(--space-lg) 0 0 0;
+    border-top: 1px solid var(--color-gray-200);
+  }
+
+  /* Sidebar layout wider sidebar */
+  .page-sidebar-layout {
+    grid-template-columns: 280px 1fr;
+  }
+
+  /* Filter bar all in one row */
+  .filter-bar {
+    flex-wrap: nowrap;
+  }
+}
+
+/* ---- Large Desktop (>=1440px) ---- */
+
+@media (min-width: 1440px) {
+  .container {
+    max-width: 1400px;
+  }
+}
